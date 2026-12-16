@@ -18,7 +18,9 @@ const year = new Date().getFullYear();
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="color-scheme" content="dark" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,7 +31,10 @@ const year = new Date().getFullYear();
   </head>
   <body>
     <header class="topbar">
-      <a href="/" class="brand">{site.name.toLowerCase().replace(' ', '_')}.ipynb</a>
+      <a href="/" class="brand">
+        <img src="/logo.svg" alt="" width="20" height="16" />
+        <span>{site.name.toLowerCase().replace(' ', '_')}.ipynb</span>
+      </a>
       <nav aria-label="Main">
         <a href="/#projects">Projects</a>
         <a href="/#experience">Experience</a>

@@ -59,7 +59,8 @@ main { max-width: calc(var(--measure) + var(--gutter) + 2rem); margin: 0 auto; p
 }
 .topbar a { color: var(--muted); text-decoration: none; }
 .topbar a:hover { color: var(--text); }
-.topbar .brand { color: var(--text); }
+.topbar .brand { color: var(--text); display: inline-flex; align-items: center; gap: 0.5rem; }
+.topbar .brand img { height: 1.15em; width: auto; display: block; }
 .topbar nav { display: flex; gap: 1.25rem; }
 
 .footer {
@@ -209,6 +210,8 @@ main { max-width: calc(var(--measure) + var(--gutter) + 2rem); margin: 0 auto; p
   .row { grid-template-columns: minmax(0, 1fr); }
   .tags { justify-content: flex-start; max-width: none; margin-top: 0.4rem; }
 
-  .topbar .brand { display: none; }
-  .topbar { justify-content: flex-end; }
+  .topbar .brand span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
 }
