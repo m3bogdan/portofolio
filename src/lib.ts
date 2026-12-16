@@ -26,8 +26,9 @@ export const formatMonth = (d: Date) => month.format(d);
 export const formatYm = (ym: string | null) =>
   ym ? month.format(new Date(`${ym}-01T00:00:00`)) : 'present';
 
-/** Current entries first, then newest start first. */
+/** Work before education, then current entries first, then newest start first. */
 export const sortExperience = (a: Experience, b: Experience) =>
+  Number(b.data.kind === 'work') - Number(a.data.kind === 'work') ||
   Number(b.data.end === null) - Number(a.data.end === null) ||
   b.data.start.localeCompare(a.data.start);
 
