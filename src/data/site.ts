@@ -7,7 +7,7 @@ export const site = {
   school: 'IT University of Copenhagen',
   location: 'Copenhagen, Denmark',
   bio: [
-    "I'm a Romanian student doing the MSc in Data Science at the IT University of Copenhagen.",
+    "I'm a Romanian guy studying the MSc in Data Science at the IT University of Copenhagen.",
     'Most of my attention goes to machine learning: building models that learn from data, and figuring out where they fail. This page collects the school and personal projects I have worked on.',
   ],
   email: 'me@bogdan-mihaila.com',

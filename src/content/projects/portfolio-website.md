@@ -4,7 +4,7 @@ summary: A static portfolio built with Astro, where every project is a single Ma
 date: 2026-12-16
 type: personal
 tags: [Web]
-stack: [Astro, TypeScript, CSS]
+stack: [Astro, TypeScript, CSS, Vercel]
 links:
   github: https://github.com/m3bogdan/portofolio
 ---
