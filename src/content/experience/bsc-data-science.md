@@ -6,7 +6,7 @@ kind: education
 start: 2022-08
 end: 2025-06
 # summary: One line shown under the title on the home page.
-skills: [Machine Learning, Statistics, Python, R, Data Analysis, Data Visualization]
+skills: [Machine Learning, Statistics, Python, R, Data Analysis, Data Visualization, NLP]
 courses:                  
   # Semester 1
   - name: Introduction to Data Science and Programming

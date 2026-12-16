@@ -33,7 +33,7 @@ export const sortExperience = (a: Experience, b: Experience) =>
   b.data.start.localeCompare(a.data.start);
 
 /**
- * The courses of an education entry, each with the published projects made for it
+ * The courses of an education entry (newest first), each with the published projects made for it
  * (projects with `education: <entry id>` and a matching `course:`).
  * Linked projects whose course isn't in the list come back as `other`.
  */
@@ -43,7 +43,8 @@ export const coursesWithProjects = (entry: Experience, projects: Project[]) => {
     .sort(sortProjects);
   const names = new Set(entry.data.courses.map((c) => c.name));
   return {
-    courses: entry.data.courses.map((c) => ({
+    // Courses are written oldest first in the file; show the newest first.
+    courses: [...entry.data.courses].reverse().map((c) => ({
       ...c,
       projects: linked.filter((p) => p.data.course === c.name),
     })),

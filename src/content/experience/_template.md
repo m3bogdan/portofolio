@@ -19,7 +19,8 @@ start: 2025-08                          # required, YYYY-MM
 end: null                               # YYYY-MM, or null for "present"
 summary: One line for the home page.    # optional
 skills: [Python, Statistics]            # optional, shown as "Skills learned"
-courses:                                # optional, for education
+courses:                                # optional, for education. List them oldest
+                                        # first; the page shows them newest first.
   - name: Machine Learning
     code: KSMALEA1KU                    # optional
     semester: Fall 2025                 # optional
