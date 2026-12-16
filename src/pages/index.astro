@@ -1,10 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { site, experience } from '../data/site';
-import { sortProjects, projectHref, isExternal, formatYm } from '../lib';
+import { site } from '../data/site';
+import { sortProjects, sortExperience, projectHref, isExternal, formatYm } from '../lib';
 
 const projects = (await getCollection('projects', (p) => !p.data.draft)).sort(sortProjects);
+const experience = (await getCollection('experience', (e) => !e.data.draft)).sort(sortExperience);
 
 // Filter buttons: All, School, Personal, then every tag (most used first).
 const tagCounts = new Map<string, number>();
@@ -87,13 +88,16 @@ const types = (['school', 'personal'] as const).filter((t) => projects.some((p) 
     <div class="output">
       <h2 id="exp-h" class="sr-only">Experience and education</h2>
       <ol class="table">
-        {experience.map((e) => (
+        {experience.map(({ id, data: e }) => (
           <li class="row">
             <span class="idx">{formatYm(e.start)}–{formatYm(e.end)}</span>
             <div class="main">
-              <h3>{e.title}</h3>
-              <p>{e.org}, {e.place}{e.note && <><br />{e.note}</>}</p>
+              <h3><a href={`/experience/${id}/`}>{e.title}</a></h3>
+              <p>{e.org}, {e.place}{e.summary && <><br />{e.summary}</>}</p>
             </div>
+            <ul class="tags" aria-label="Type">
+              <li class="tag type">{e.kind}</li>
+            </ul>
           </li>
         ))}
       </ol>

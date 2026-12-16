@@ -17,7 +17,9 @@ date: 2025-01-31                        # required, used for sorting (newest fir
 type: school                            # required: school | personal
 tags: [ML, Python]                      # used for the filter buttons
 
-course: Machine Learning, ITU           # optional, for school projects
+course: Machine Learning                # optional, for school projects
+education: bsc-data-science             # optional: lists this project under `course`
+                                        # on /experience/bsc-data-science
 stack: [Python, PyTorch, pandas]        # optional
 links:                                  # optional, any of these three
   github: https://github.com/m3bogdan/repo

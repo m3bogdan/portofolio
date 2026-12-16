@@ -26,7 +26,9 @@ const links = [
 
     <dl class="meta">
       <div><dt>Type</dt><dd>{data.type === 'school' ? 'School project' : 'Personal project'}</dd></div>
-      {data.course && <div><dt>Course</dt><dd>{data.course}</dd></div>}
+      {data.course && (
+        <div><dt>Course</dt><dd>{data.education ? <a href={`/experience/${data.education.id}/`}>{data.course}</a> : data.course}</dd></div>
+      )}
       <div><dt>Date</dt><dd><time datetime={data.date.toISOString().slice(0, 10)}>{formatMonth(data.date)}</time></dd></div>
       {data.stack?.length && <div><dt>Stack</dt><dd>{data.stack.join(', ')}</dd></div>}
       {data.tags.length > 0 && <div><dt>Tags</dt><dd>{data.tags.join(', ')}</dd></div>}

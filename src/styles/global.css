@@ -187,6 +187,16 @@ main { max-width: calc(var(--measure) + var(--gutter) + 2rem); margin: 0 auto; p
 }
 .button:hover { background: color-mix(in srgb, var(--accent) 85%, white); }
 
+/* ─── Experience page ────────────────────────────────────── */
+.section { margin-top: 2.75rem; }
+.section > h2 { font-size: 1.25rem; margin-bottom: 1rem; }
+.section .row { grid-template-columns: 7.5rem minmax(0, 1fr); }
+.course-projects { margin-top: 0.5rem; display: grid; gap: 0.35rem; font-size: 0.95rem; }
+.course-projects li::before { content: '↳ '; color: var(--prompt); font-family: var(--mono); }
+.row p.course-note { color: var(--text); font-style: italic; margin-bottom: 0.2rem; }
+.skills { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.skills .tag { font-size: 0.8125rem; color: var(--text); }
+
 .prose { max-width: 40rem; }
 .prose h2 { font-size: 1.25rem; margin: 2.25rem 0 0.75rem; }
 .prose h3 { font-size: 1.05rem; margin: 1.75rem 0 0.5rem; }
@@ -207,7 +217,7 @@ main { max-width: calc(var(--measure) + var(--gutter) + 2rem); margin: 0 auto; p
   .code, .output { grid-column: 1; }
   .prompt.out { margin-top: 0.5rem; }
 
-  .row { grid-template-columns: minmax(0, 1fr); }
+  .row, .section .row { grid-template-columns: minmax(0, 1fr); }
   .tags { justify-content: flex-start; max-width: none; margin-top: 0.4rem; }
 
   .topbar .brand span {

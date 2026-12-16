@@ -1,0 +1,97 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { coursesWithProjects, formatYm, projectHref, isExternal, type Experience, type Project } from '../../lib';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('experience', (e) => !e.data.draft);
+  return entries.map((e) => ({ params: { slug: e.id }, props: { entry: e } }));
+}
+
+const { entry } = Astro.props as { entry: Experience };
+const { data } = entry;
+const { Content } = await render(entry);
+const hasBody = Boolean(entry.body?.replace(/<!--[\s\S]*?-->/g, '').trim());
+
+const projects = await getCollection('projects', (p) => !p.data.draft);
+const { courses, other } = coursesWithProjects(entry, projects);
+const ects = courses.reduce((sum, c) => sum + (c.ects ?? 0), 0);
+const dates = `${formatYm(data.start)} – ${formatYm(data.end)}`;
+const link = (p: Project) => {
+  const href = projectHref(p);
+  return { href, ext: isExternal(href) };
+};
+---
+<Base title={data.title} description={data.summary ?? `${data.title}, ${data.org}`}>
+  <article class="project">
+    <a href="/#experience" class="back">← Experience</a>
+    <h1>{data.title}</h1>
+    <p class="lede">{data.org}{data.summary && <><br />{data.summary}</>}</p>
+
+    <dl class="meta">
+      <div><dt>Type</dt><dd>{data.kind === 'education' ? 'Education' : 'Work'}</dd></div>
+      <div><dt>Dates</dt><dd>{dates}</dd></div>
+      <div><dt>Place</dt><dd>{data.place}</dd></div>
+      {courses.length > 0 && <div><dt>Courses</dt><dd>{courses.length}{ects > 0 && ` · ${ects} ECTS`}</dd></div>}
+    </dl>
+
+    {hasBody && <div class="prose"><Content /></div>}
+
+    {courses.length > 0 && (
+      <section class="section" aria-labelledby="courses-h">
+        <h2 id="courses-h">Courses</h2>
+        <ol class="table">
+          {courses.map((c) => (
+            <li class="row">
+              <span class="idx">{c.semester ?? ''}</span>
+              <div class="main">
+                <h3>{c.name}</h3>
+                {c.note && <p class="course-note">{c.note}</p>}
+                {(c.code || c.ects) && <p>{[c.code, c.ects && `${c.ects} ECTS`].filter(Boolean).join(' · ')}</p>}
+                {c.projects.length > 0 && (
+                  <ul class="course-projects" aria-label={`Projects for ${c.name}`}>
+                    {c.projects.map((p) => {
+                      const { href, ext } = link(p);
+                      return (
+                        <li>
+                          {href ? <a href={href} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>{p.data.title}</a> : p.data.title}
+                          <span class="muted">: {p.data.summary}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {other.length > 0 && (
+      <section class="section" aria-labelledby="other-h">
+        <h2 id="other-h">{courses.length > 0 ? 'Other projects' : 'Projects'}</h2>
+        <ul class="course-projects">
+          {other.map((p) => {
+            const { href, ext } = link(p);
+            return (
+              <li>
+                {href ? <a href={href} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>{p.data.title}</a> : p.data.title}
+                <span class="muted">: {p.data.summary}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )}
+
+    {data.skills.length > 0 && (
+      <section class="section" aria-labelledby="skills-h">
+        <h2 id="skills-h">Skills learned</h2>
+        <ul class="skills">
+          {data.skills.map((s) => <li class="tag">{s}</li>)}
+        </ul>
+      </section>
+    )}
+  </article>
+</Base>

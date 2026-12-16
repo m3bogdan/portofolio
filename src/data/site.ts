@@ -17,30 +17,4 @@ export const site = {
   ],
 };
 
-// Newest first. `end: null` means "present".
-export const experience = [
-  {
-    title: 'Student Assistant',
-    org: 'ENFOR A/S',
-    place: 'Copenhagen',
-    start: '2023-09',
-    end: null,
-    note: '',
-  },
-  {
-    title: 'MSc Data Science',
-    org: 'IT University of Copenhagen',
-    place: 'Copenhagen',
-    start: '2025-08',
-    end: null,
-    note: '',
-  },
-  {
-    title: 'BSc Data Science',
-    org: 'IT University of Copenhagen',
-    place: 'Copenhagen',
-    start: '2022-08',
-    end: '2025-06',
-    note: '',
-  },
-];
+// Jobs and degrees live in src/content/experience/ (one Markdown file each).
