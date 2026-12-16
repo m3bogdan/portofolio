@@ -9,7 +9,7 @@
   --accent: #f0a35e;    /* "Out[n]:" amber, links */
   --string: #9fc98a;    /* code strings */
 
-  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --mono: 'Commit Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --gutter: 5.5rem;
