@@ -1,0 +1,10 @@
+---
+title: "Extinction factors: birds"
+summary: "TODO: one-sentence summary."
+date: 2023-01-01
+type: school
+tags: [Statistics, R]
+draft: true # TODO: fill in the details below, then remove this line
+---
+
+TODO: describe the project (see _template.md for a structure).

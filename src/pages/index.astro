@@ -1,0 +1,150 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site, experience } from '../data/site';
+import { sortProjects, projectHref, isExternal, formatYm } from '../lib';
+
+const projects = (await getCollection('projects', (p) => !p.data.draft)).sort(sortProjects);
+
+// Filter buttons: All, School, Personal, then every tag (most used first).
+const tagCounts = new Map<string, number>();
+for (const p of projects) for (const t of p.data.tags) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
+const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t);
+const types = (['school', 'personal'] as const).filter((t) => projects.some((p) => p.data.type === t));
+---
+<Base>
+  <!-- Cell 1: intro -->
+  <section class="cell" aria-labelledby="name">
+    <div class="prompt" aria-hidden="true">In [1]:</div>
+    <pre class="code"><code><span class="v">me</span> = Student(<span class="s">"{site.name}"</span>)
+<span class="v">me</span>.describe()</code></pre>
+    <div class="prompt out" aria-hidden="true">Out[1]:</div>
+    <div class="output intro">
+      <h1 id="name">{site.name}</h1>
+      <p class="role">{site.role} at {site.school}</p>
+      {site.bio.map((para) => <p>{para}</p>)}
+      <ul class="inline-links">
+        {site.links.map((l) => <li><a href={l.href} rel="me noopener" target="_blank">{l.label}</a></li>)}
+        <li><a href={`mailto:${site.email}`}>Email</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Cell 2: projects -->
+  <section class="cell" id="projects" aria-labelledby="projects-h">
+    <div class="prompt" aria-hidden="true">In [2]:</div>
+    <pre class="code"><code id="query"><span class="v">projects</span></code></pre>
+    <div class="output">
+      <h2 id="projects-h" class="sr-only">Projects</h2>
+      {projects.length > 0 && (
+        <div class="filters" role="group" aria-label="Filter projects">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          {types.map((t) => <button type="button" data-filter={`type:${t}`} aria-pressed="false">{t[0].toUpperCase() + t.slice(1)}</button>)}
+          {tags.map((t) => <button type="button" data-filter={`tag:${t}`} aria-pressed="false">{t}</button>)}
+        </div>
+      )}
+    </div>
+    <div class="prompt out" aria-hidden="true">Out[2]:</div>
+    <div class="output">
+      {projects.length === 0 ? (
+        <p class="empty">No projects yet. Copy <code>src/content/projects/_template.md</code> to add the first one.</p>
+      ) : (
+        <>
+          <ol class="table" id="project-list">
+            {projects.map((p) => {
+              const href = projectHref(p);
+              const ext = isExternal(href);
+              return (
+                <li class="row" data-type={p.data.type} data-tags={p.data.tags.join('|')}>
+                  <span class="idx">{p.data.date.getFullYear()}</span>
+                  <div class="main">
+                    <h3>
+                      {href ? (
+                        <a href={href} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>{p.data.title}</a>
+                      ) : p.data.title}
+                    </h3>
+                    <p>{p.data.summary}</p>
+                  </div>
+                  <ul class="tags" aria-label="Tags">
+                    <li class="tag type">{p.data.type}</li>
+                    {p.data.tags.map((t) => <li class="tag">{t}</li>)}
+                  </ul>
+                </li>
+              );
+            })}
+          </ol>
+          <p class="shape" id="shape" aria-live="polite">[{projects.length} row{projects.length === 1 ? "" : "s"} × 4 columns]</p>
+        </>
+      )}
+    </div>
+  </section>
+
+  <!-- Cell 3: experience -->
+  <section class="cell" id="experience" aria-labelledby="exp-h">
+    <div class="prompt" aria-hidden="true">In [3]:</div>
+    <pre class="code"><code><span class="v">me</span>.experience</code></pre>
+    <div class="prompt out" aria-hidden="true">Out[3]:</div>
+    <div class="output">
+      <h2 id="exp-h" class="sr-only">Experience and education</h2>
+      <ol class="table">
+        {experience.map((e) => (
+          <li class="row">
+            <span class="idx">{formatYm(e.start)}–{formatYm(e.end)}</span>
+            <div class="main">
+              <h3>{e.title}</h3>
+              <p>{e.org}, {e.place}{e.note && <><br />{e.note}</>}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Cell 4: contact -->
+  <section class="cell" id="contact" aria-labelledby="contact-h">
+    <div class="prompt" aria-hidden="true">In [4]:</div>
+    <pre class="code"><code><span class="v">me</span>.contact()</code></pre>
+    <div class="prompt out" aria-hidden="true">Out[4]:</div>
+    <div class="output">
+      <h2 id="contact-h" class="sr-only">Contact</h2>
+      <p class="contact-email"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <p class="muted">The quickest way to reach me is by email. I'm also on:</p>
+      <ul class="inline-links">
+        {site.links.map((l) => <li><a href={l.href} rel="me noopener" target="_blank">{l.label}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const rows = document.querySelectorAll<HTMLElement>('#project-list .row');
+  const query = document.getElementById('query')!;
+  const shape = document.getElementById('shape')!;
+
+  const code = (f: string) => {
+    const [kind, value] = f.split(':');
+    if (kind === 'type') return `<span class="v">projects</span>[projects.type == <span class="s">"${value}"</span>]`;
+    if (kind === 'tag') return `<span class="v">projects</span>[projects.tags.has(<span class="s">"${value}"</span>)]`;
+    return '<span class="v">projects</span>';
+  };
+
+  buttons.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.filter!;
+      const [kind, value] = f.split(':');
+      let shown = 0;
+      rows.forEach((row) => {
+        const match =
+          kind === 'all' ||
+          (kind === 'type' && row.dataset.type === value) ||
+          (kind === 'tag' && row.dataset.tags!.split('|').includes(value));
+        row.hidden = !match;
+        if (match) shown++;
+      });
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      query.innerHTML = code(f);
+      shape.textContent = `[${shown} row${shown === 1 ? "" : "s"} × 4 columns]`;
+    }),
+  );
+</script>

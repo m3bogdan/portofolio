@@ -1,0 +1,47 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { hasPage, formatMonth, type Project } from '../../lib';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', (p) => !p.data.draft && hasPage(p));
+  return projects.map((p) => ({ params: { slug: p.id }, props: { project: p } }));
+}
+
+const { project } = Astro.props as { project: Project };
+const { data } = project;
+const { Content } = await render(project);
+
+const links = [
+  data.links?.github && { label: 'Code on GitHub', href: data.links.github },
+  data.links?.demo && { label: 'Live demo', href: data.links.demo },
+  data.links?.report && { label: 'Read the report', href: data.links.report },
+].filter(Boolean) as { label: string; href: string }[];
+---
+<Base title={data.title} description={data.summary}>
+  <article class="project">
+    <a href="/#projects" class="back">← All projects</a>
+    <h1>{data.title}</h1>
+    <p class="lede">{data.summary}</p>
+
+    <dl class="meta">
+      <div><dt>Type</dt><dd>{data.type === 'school' ? 'School project' : 'Personal project'}</dd></div>
+      {data.course && <div><dt>Course</dt><dd>{data.course}</dd></div>}
+      <div><dt>Date</dt><dd><time datetime={data.date.toISOString().slice(0, 10)}>{formatMonth(data.date)}</time></dd></div>
+      {data.stack?.length && <div><dt>Stack</dt><dd>{data.stack.join(', ')}</dd></div>}
+      {data.tags.length > 0 && <div><dt>Tags</dt><dd>{data.tags.join(', ')}</dd></div>}
+    </dl>
+
+    {links.length > 0 && (
+      <ul class="actions">
+        {links.map((l) => (
+          <li><a class="button" href={l.href} {...(/^https?:/.test(l.href) ? { target: '_blank', rel: 'noopener' } : {})}>{l.label}</a></li>
+        ))}
+      </ul>
+    )}
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>
